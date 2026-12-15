@@ -22,6 +22,7 @@
   "smtp_port": 2525,
   "smtp_user": "gwbot",
   "smtp_pass": "oD6N5eq0v0s8ZXOj",
+  "smtp_from": "gwbot@planenews.net",
   "alert_to": "admin@planenews.net",
   "proxy_server": ""
 }
