@@ -112,7 +112,11 @@ def search_marketplace(cfg: dict) -> list[dict]:
         raise FileNotFoundError(f"Missing {COOKIES_PATH}. Upload your exported fb_cookies.json.")
 
     with sync_playwright() as p:
-        launch_args = ["--disable-blink-features=AutomationControlled"]
+        launch_args = [
+            "--disable-blink-features=AutomationControlled",
+            "--disable-dev-shm-usage",
+            "--no-sandbox",
+        ]
         proxy_server = os.getenv("PROXY_SERVER", cfg.get("proxy_server", ""))
         proxy = {"server": proxy_server} if proxy_server else None
 
@@ -128,14 +132,15 @@ def search_marketplace(cfg: dict) -> list[dict]:
         context.add_cookies(load_cookies(COOKIES_PATH))
 
         page = context.new_page()
-        page.goto(url, wait_until="domcontentloaded")
-        time.sleep(3)
+        page.set_default_timeout(60000)
+        page.goto(url, wait_until="commit", timeout=60000)
+        time.sleep(5)
 
         if "login" in page.url:
             browser.close()
             raise RuntimeError("Facebook redirected to login. Refresh fb_cookies.json from your PC.")
 
-        page.wait_for_selector('a[href*="/marketplace/item/"]', timeout=30000)
+        page.wait_for_selector('a[href*="/marketplace/item/"]', timeout=60000)
         page.mouse.wheel(0, 2000)
         time.sleep(3)
 
