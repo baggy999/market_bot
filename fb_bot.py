@@ -116,6 +116,8 @@ def search_marketplace(cfg: dict) -> list[dict]:
             "--disable-blink-features=AutomationControlled",
             "--disable-dev-shm-usage",
             "--no-sandbox",
+            "--disable-ipv6",
+            "--disable-gpu",
         ]
         proxy_server = os.getenv("PROXY_SERVER", cfg.get("proxy_server", ""))
         proxy = {"server": proxy_server} if proxy_server else None
@@ -133,8 +135,19 @@ def search_marketplace(cfg: dict) -> list[dict]:
 
         page = context.new_page()
         page.set_default_timeout(60000)
-        page.goto(url, wait_until="commit", timeout=60000)
-        time.sleep(5)
+
+        for attempt in range(3):
+            try:
+                page.goto(url, wait_until="domcontentloaded", timeout=60000)
+                break
+            except Exception as e:
+                if attempt == 2:
+                    browser.close()
+                    raise
+                print(f"Navigation attempt {attempt + 1} failed ({e}); retrying in 5s...")
+                time.sleep(5)
+
+        time.sleep(4)
 
         if "login" in page.url:
             browser.close()
