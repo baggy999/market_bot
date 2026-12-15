@@ -1,0 +1,6 @@
+.venv/
+__pycache__/
+*.pyc
+fb_session/
+fb_cookies.json
+seen_listings.json

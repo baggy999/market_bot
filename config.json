@@ -1,0 +1,27 @@
+{
+  "city": "wake forest",
+  "query": "Moza Racing Wheel",
+  "min_price": 0,
+  "max_price": 400,
+  "must_include": [
+    "MOZA",
+    "Racing Wheel"
+  ],
+  "exclude": [
+    "broken",
+    "for parts",
+    "icloud",
+    "locked",
+    "cracked",
+    "case",
+    "charger"
+  ],
+  "newest_first": false,
+  "headless": true,
+  "smtp_host": "mail.smtp2go.com",
+  "smtp_port": 2525,
+  "smtp_user": "gwbot",
+  "smtp_pass": "oD6N5eq0v0s8ZXOj",
+  "alert_to": "admin@planenews.net",
+  "proxy_server": ""
+}
