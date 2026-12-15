@@ -74,15 +74,16 @@ def send_email_alert(new_items: list[dict], cfg: dict) -> None:
     smtp_port = int(os.getenv("SMTP_PORT", cfg.get("smtp_port", 587)))
     smtp_user = os.getenv("SMTP_USER", cfg.get("smtp_user", ""))
     smtp_pass = os.getenv("SMTP_PASS", cfg.get("smtp_pass", ""))
+    smtp_from = os.getenv("SMTP_FROM", cfg.get("smtp_from", "")) or smtp_user
     alert_to = os.getenv("ALERT_TO", cfg.get("alert_to", ""))
 
-    if not all([smtp_host, smtp_user, smtp_pass, alert_to]):
+    if not all([smtp_host, smtp_user, smtp_pass, smtp_from, alert_to]):
         print("SMTP settings incomplete; skipping email alert.")
         return
 
     msg = EmailMessage()
     msg["Subject"] = f"FB Marketplace: {len(new_items)} new match(es) for '{cfg['query']}'"
-    msg["From"] = smtp_user
+    msg["From"] = smtp_from
     msg["To"] = alert_to
 
     lines = [f"New Facebook Marketplace listings matching '{cfg['query']}' in {cfg['city']}:\n"]
@@ -95,7 +96,6 @@ def send_email_alert(new_items: list[dict], cfg: dict) -> None:
         server.login(smtp_user, smtp_pass)
         server.send_message(msg)
     print(f"Sent email alert for {len(new_items)} new listing(s).")
-
 
 def search_marketplace(cfg: dict) -> list[dict]:
     params = {"query": cfg["query"]}
